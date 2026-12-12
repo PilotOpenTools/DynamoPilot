@@ -6,7 +6,7 @@
 
 | Проект | Сборка | Назначение |
 |---|---|---|
-| `src/DynamoPilot.App` | `DynamoPilot.App.ext2.dll` | модуль расширения Pilot: пункт меню «DynamoPilot», запуск `DynamoModel` и окна Dynamo внутри клиента |
+| `src/DynamoPilot.App` | `DynamoPilot.App.ext2.dll` | модуль расширения Pilot: пункт «DynamoPilot» в меню «PilotOpenTools», запуск `DynamoModel` и окна Dynamo внутри клиента |
 | `src/DynamoPilot.Zero` | `PilotNodes.dll` | узлы Dynamo (ZeroTouch) для объектов Pilot |
 | `src/DynamoPilot.Nodes` | `DynamoPilot.Nodes.dll` | узлы со своим интерфейсом, например выбор документов |
 | `src/DynamoPilot.Server` | `PilotServerNodes.dll` | узлы Server API |
@@ -34,7 +34,7 @@ dotnet build src\DynamoPilot.App\DynamoPilot.App.sln -c Debug
 - `%LOCALAPPDATA%\ASCON\Pilot-BIM\Development\DynamoPilot.App`
 - `%LOCALAPPDATA%\ASCON\Pilot-ICE Enterprise\Development\DynamoPilot.App`
 
-Туда же попадают рантайм Dynamo из `lib` и пакет `packages\DynamoPilot` с узлами из проектов `Zero`, `Nodes` и `Server`. Закройте клиент перед сборкой: открытые файлы не перезаписываются. Затем запустите клиент и выберите пункт «DynamoPilot» в главном меню.
+Туда же попадают рантайм Dynamo из `lib` и пакет `packages\DynamoPilot` с узлами из проектов `Zero`, `Nodes` и `Server`. Закройте клиент перед сборкой: открытые файлы не перезаписываются. Затем запустите клиент и откройте в главном меню «PilotOpenTools» и выберите пункт «DynamoPilot».
 
 Известная проблема: цель копирования в Debug берёт `src\DynamoPilot.Zero\bin\Debug\net481\PilotNodes.xml`, а `Zero` создаёт этот файл с документацией только в Release. В чистом клоне Debug-сборка решения падает с ошибкой MSB3030 (проверено на клоне без `bin` и `obj`, повторная сборка её не исправляет). Release-сборка этим не затронута.
 

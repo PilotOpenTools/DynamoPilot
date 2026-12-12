@@ -7,6 +7,7 @@ using Dynamo.ViewModels;
 using DynamoPilot.App.Configuration;
 using DynamoPilot.App.Models;
 using DynamoPilot.Data;
+using PilotOpenTools.Menu;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
@@ -46,14 +47,20 @@ namespace DynamoPilot.App
             StaticMetadata.FileProvider = new(fileProvider);
         }
 
+        // Пункт в общей выпадашке «PilotOpenTools» главного меню (её делят все расширения PilotOpenTools)
+        private const string ItemId = "Dynamo";
+        private static readonly string OpenItem = OpenToolsMenu.ItemName(OpenToolsMenu.RankDynamo, ItemId);
+
         public void Build(IMenuBuilder builder, MainViewContext context)
         {
-            var item = builder.AddItem("DynamoPilot", 1).WithHeader("DynamoPilot");
-            item.WithSubmenu().AddItem("DynamoPilot", 0).WithHeader("DynamoPilot");
+            OpenToolsMenu.AddItem(builder, OpenToolsMenu.RankDynamo, ItemId, "DynamoPilot", OpenToolsIcons.Dynamo);
         }
 
         public void OnMenuItemClick(string name, MainViewContext context)
         {
+            if (name != OpenItem)
+                return;
+
             if (_view != null)
             {
                 _view.Focus();
