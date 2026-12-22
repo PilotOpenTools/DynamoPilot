@@ -1,5 +1,5 @@
-# Сборка и проверка релизного архива на каждый PR и на push в master.
-# Тестов в репозитории нет: узлам нужен живой клиент Pilot.
+# Сборка, тесты с покрытием и проверка релизного архива на каждый PR и на push в master.
+# В CI запускаются тесты из src/DynamoPilot.Tests (логика без клиента Pilot); узлам нужен живой клиент Pilot.
 name: CI
 
 on:
@@ -32,3 +32,38 @@ jobs:
       - name: Проверка архива
         shell: pwsh
         run: ./build/Test-ReleaseArchive.ps1 -Path src/DynamoPilot.App/bin/Release/net481/DynamoPilot.App.zip
+
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Тесты с покрытием
+        shell: pwsh
+        run: dotnet test src/DynamoPilot.Tests/DynamoPilot.Tests.csproj -c Debug --collect:"XPlat Code Coverage" --results-directory TestResults
+
+      - name: Отчёт о покрытии
+        shell: pwsh
+        run: |
+          $report = Get-ChildItem -Path TestResults -Recurse -Filter coverage.cobertura.xml | Select-Object -First 1
+          if (-not $report) { throw 'Отчёт о покрытии не создан.' }
+          if ($report.Length -eq 0) { throw 'Отчёт о покрытии пуст.' }
+          [xml]$xml = Get-Content -LiteralPath $report.FullName -Raw -Encoding UTF8
+          $covered = [int]$xml.coverage.'lines-covered'
+          $valid = [int]$xml.coverage.'lines-valid'
+          if ($covered -le 0 -or $valid -le 0) { throw "В отчёте о покрытии нет покрытых строк: $covered из $valid." }
+          New-Item -ItemType Directory -Path coverage-report -Force | Out-Null
+          Copy-Item -LiteralPath $report.FullName -Destination coverage-report/coverage.cobertura.xml
+          "Строк покрыто: $covered из $valid (line-rate $($xml.coverage.'line-rate'))" | Set-Content -LiteralPath coverage-report/summary.txt -Encoding UTF8
+          Get-Content -LiteralPath coverage-report/summary.txt
+
+      - name: Публикация отчёта о покрытии
+        uses: actions/upload-artifact@v7
+        with:
+          name: code-coverage
+          path: coverage-report/
+          if-no-files-found: error
