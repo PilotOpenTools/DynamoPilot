@@ -49,8 +49,8 @@
     <GenerateDocumentationFile>False</GenerateDocumentationFile>
   </PropertyGroup>
 
-  <!-- Копирование файлов в папки для дебага -->
-  <Target Name="CopyToDebugDirectory" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug'">
+  <!-- Копирование файлов в папки для дебага. Отключается параметром -p:SkipDebugDeploy=true (запуск тестов) -->
+  <Target Name="CopyToDebugDirectory" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug' and '$(SkipDebugDeploy)' != 'true'">
     <MakeDir Directories="$(UserDirectoryPathBIM)" Condition="!Exists('$(UserDirectoryPathBIM)')" />
     <ItemGroup>
       <FilesToCopy Include="$(OutputPath)**\*.*" />
