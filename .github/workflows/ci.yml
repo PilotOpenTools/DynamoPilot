@@ -44,7 +44,7 @@ jobs:
 
       - name: Тесты с покрытием
         shell: pwsh
-        run: dotnet test src/DynamoPilot.Tests/DynamoPilot.Tests.csproj -c Debug --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test src/DynamoPilot.Tests/DynamoPilot.Tests.csproj -c Debug -p:SkipDebugDeploy=true --collect:"XPlat Code Coverage" --results-directory TestResults
 
       - name: Отчёт о покрытии
         shell: pwsh

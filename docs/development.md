@@ -54,10 +54,12 @@ powershell -File build\Test-ReleaseArchive.ps1 -Path src\DynamoPilot.App\bin\Rel
 Автоматические тесты (`src/DynamoPilot.Tests`) покрывают только логику, которой не нужен клиент Pilot (например, `AttributeValueConverter`). Запуск с покрытием:
 
 ```powershell
-dotnet test src\DynamoPilot.Tests\DynamoPilot.Tests.csproj -c Debug --collect:"XPlat Code Coverage" --results-directory TestResults
+dotnet test src\DynamoPilot.Tests\DynamoPilot.Tests.csproj -c Debug -p:SkipDebugDeploy=true --collect:"XPlat Code Coverage" --results-directory TestResults
 ```
 
 Отчёт `coverage.cobertura.xml` появится в `TestResults\<guid>\`.
+
+Параметр `-p:SkipDebugDeploy=true` обязателен для тестов: без него Debug-сборка `DynamoPilot.Data` копирует `DynamoPilot.Data.dll` в папки `Development` клиентов и может перезаписать уже установленный файл или упасть, если клиент запущен.
 
 Узлам по-прежнему нужен живой клиент Pilot. Перед PR соберите решение (Release обязательно, Debug — с учётом известной проблемы выше), проверьте релизный архив скриптом выше и откройте Dynamo в клиенте. Для узлов, работающих с базой, запустите граф из папки `Samples`, который их использует. Граф «Создание заданий» создаёт задания, запускайте его только на тестовой базе.
 
